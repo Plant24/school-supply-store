@@ -1,0 +1,27 @@
+package com.schoolstore.purchaseservice.client;
+
+import feign.RequestInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+// sends the user token to product-service too
+@Configuration
+public class FeignConfig {
+
+    @Bean
+    public RequestInterceptor forwardToken() {
+        return template -> {
+            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (attributes != null) {
+                HttpServletRequest request = attributes.getRequest();
+                String token = request.getHeader("Authorization");
+                if (token != null) {
+                    template.header("Authorization", token);
+                }
+            }
+        };
+    }
+}
